@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>España Post-Verano 2020 — Informe COVID</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-main:    #253e5e;
+    --bg-dark:    #1a2e47;
+    --bg-card:    #1e3452;
+    --accent:     #8bcdff;
+    --accent2:    #4a7fa8;
+    --accent3:    #7a9ab8;
+    --text-primary: #cfe0f0;
+    --text-muted:   #7a9ab8;
+    --text-white:   #f0f4f8;
+    --border:     #2e5072;
+    --negative:   #e8320a;
+    --positive:   #4caf7d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Montserrat', 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ─── COVER ─── */
+  .cover {
+    min-height: 100vh;
+    background: var(--bg-dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 10%;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,205,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cover-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+  .cover-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(42px, 6vw, 80px);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-white);
+    line-height: 1.0;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+  .cover-title span { color: var(--accent); }
+  .cover-subtitle {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--text-muted);
+    max-width: 520px;
+    margin-bottom: 48px;
+    line-height: 1.7;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .cover-kpi { display: flex; flex-direction: column; gap: 4px; }
+  .cover-kpi-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .cover-kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+  }
+  .cover-divider {
+    width: 48px; height: 3px;
+    background: var(--accent);
+    margin-bottom: 40px;
+  }
+
+  /* ─── NAV / TOC ─── */
+  .toc {
+    background: var(--bg-dark);
+    border-top: 1px solid var(--border);
+    padding: 48px 10%;
+  }
+  .toc-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .toc-item:hover { border-color: var(--accent); color: var(--accent); }
+  .toc-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 28px;
+    line-height: 1;
+  }
+
+  /* ─── SECTION DIVIDER ─── */
+  .section-divider {
+    background: var(--bg-dark);
+    padding: 56px 10% 40px;
+    border-top: 1px solid var(--border);
+    position: relative;
+  }
+  .section-divider::after {
+    content: '';
+    position: absolute;
+    left: 10%;
+    bottom: 0;
+    width: 48px; height: 2px;
+    background: var(--accent);
+  }
+  .chapter-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .chapter-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-white);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .chapter-desc {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 560px;
+  }
+
+  /* ─── CONTENT SECTIONS ─── */
+  .section-content {
+    padding: 40px 10%;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .card-comment {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .card-comment strong { color: var(--accent); font-style: normal; }
+
+  /* ─── GRIDS ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media(max-width: 900px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+  .mb-20 { margin-bottom: 20px; }
+  .mb-40 { margin-bottom: 40px; }
+
+  /* ─── KPI CARDS ─── */
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+  }
+  .kpi-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-primary);
+    margin-top: 6px;
+  }
+
+  /* ─── INSIGHT BULLETS ─── */
+  .insight-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .insight-list li {
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .insight-list li::before {
+    content: '→';
+    color: var(--accent);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ─── CONCLUSIONES BOX ─── */
+  .conclusion-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .conclusion-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .conclusion-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-white);
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .conclusion-text {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.65;
+  }
+
+  /* ─── HABIT BARS ─── */
+  .habit-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .habit-row-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-white);
+  }
+  .habit-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .habit-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .habit-bar-period { min-width: 90px; }
+  .habit-bar-track {
+    flex: 1;
+    height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .habit-bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.6s ease;
+  }
+  .habit-bar-pct { min-width: 36px; text-align: right; font-weight: 600; color: var(--text-primary); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg-dark);
+    border-top: 1px solid var(--border);
+    padding: 32px 10%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+  footer strong { color: var(--accent); }
+
+  /* chart container */
+  .chart-wrap { position: relative; width: 100%; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ COVER ══════════════════ -->
+<section class="cover" id="top">
+  <div class="cover-tag">Astara Intelligence · Estudio de Opinión · COVID-19</div>
+  <h1 class="cover-title">España<br><span>Post-Verano</span><br>2020</h1>
+  <div class="cover-divider"></div>
+  <p class="cover-subtitle">Emociones, hábitos y consumo en la vuelta del verano. Análisis de 400 entrevistados en septiembre de 2020, entre la primera y segunda ola de COVID-19.</p>
+  <div class="cover-meta">
+    <div class="cover-kpi">
+      <span class="cover-kpi-value">400</span>
+      <span class="cover-kpi-label">Entrevistados</span>
+    </div>
+    <div class="cover-kpi">
+      <span class="cover-kpi-value">Sep '20</span>
+      <span class="cover-kpi-label">Trabajo de campo</span>
+    </div>
+    <div class="cover-kpi">
+      <span class="cover-kpi-value">17</span>
+      <span class="cover-kpi-label">CC.AA. representadas</span>
+    </div>
+    <div class="cover-kpi">
+      <span class="cover-kpi-value">7</span>
+      <span class="cover-kpi-label">Capítulos de análisis</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ TOC ══════════════════ -->
+<nav class="toc">
+  <div class="toc-title">Índice del Informe</div>
+  <div class="toc-grid">
+    <a href="#conclusiones" class="toc-item"><span class="toc-num">★</span><span>Conclusiones clave</span></a>
+    <a href="#perfil" class="toc-item"><span class="toc-num">01</span><span>Perfil de la muestra</span></a>
+    <a href="#emociones" class="toc-item"><span class="toc-num">02</span><span>Estado emocional</span></a>
+    <a href="#economico" class="toc-item"><span class="toc-num">03</span><span>Impacto económico</span></a>
+    <a href="#residencia" class="toc-item"><span class="toc-num">04</span><span>Movilidad residencial</span></a>
+    <a href="#habitos" class="toc-item"><span class="toc-num">05</span><span>Evolución de hábitos</span></a>
+    <a href="#gasto" class="toc-item"><span class="toc-num">06</span><span>Expectativas de gasto</span></a>
+  </div>
+</nav>
+
+
+<!-- ══════════════════ CONCLUSIONES ══════════════════ -->
+<div class="section-divider" id="conclusiones">
+  <div class="chapter-tag">★ Resumen Ejecutivo</div>
+  <div class="chapter-title">Conclusiones Clave</div>
+  <p class="chapter-desc">Seis ideas fuerza extraídas del análisis. La España de septiembre de 2020 entre el desconcierto y la adaptación forzada.</p>
+</div>
+<section class="section-content">
+  <div class="grid-2">
+    <div>
+      <div class="conclusion-box">
+        <div class="conclusion-num">01</div>
+        <div class="conclusion-title">El desconcierto domina el estado emocional</div>
+        <div class="conclusion-text">Las emociones más prevalentes son desconcierto (32,5%), resignación (30,8%) y frustración (29,5%). Las emociones positivas —esperanza y optimismo— quedan claramente por debajo del 21%. La sociedad española llega al otoño de 2020 en un estado de agotamiento emocional, sin claridad sobre el horizonte.</div>
+      </div>
+      <div class="conclusion-box">
+        <div class="conclusion-num">02</div>
+        <div class="conclusion-title">Las mujeres acusan más el impacto emocional</div>
+        <div class="conclusion-text">La frustración es casi el doble en mujeres (38,1%) que en hombres (20,7%). La tristeza y la rabia siguen el mismo patrón. En contraste, los hombres muestran más calma (18,2% vs. 8,9%) y más optimismo. La crisis golpea emocionalmente de manera desigual por género.</div>
+      </div>
+      <div class="conclusion-box">
+        <div class="conclusion-num">03</div>
+        <div class="conclusion-title">Casi uno de cada dos hogares ha visto sus ingresos afectados</div>
+        <div class="conclusion-text">El 46% de los entrevistados declara que sus ingresos familiares se han visto afectados por el COVID. Quienes han sufrido impacto económico muestran niveles de frustración y rabia sensiblemente más altos, y casi la mitad de esperanza y optimismo respecto a quienes no lo han sufrido.</div>
+      </div>
+    </div>
+    <div>
+      <div class="conclusion-box">
+        <div class="conclusion-num">04</div>
+        <div class="conclusion-title">La mascarilla es el nuevo hábito irreversible</div>
+        <div class="conclusion-text">El uso de mascarilla salta del 59,8% en junio a 85,8% en septiembre y se mantiene muy alto en las proyecciones a 3 meses (78,3%). Es el cambio de comportamiento más consolidado. En el extremo opuesto, dar la mano/besos cae de 32% a solo 7%, y no se espera recuperación significativa a corto plazo.</div>
+      </div>
+      <div class="conclusion-box">
+        <div class="conclusion-num">05</div>
+        <div class="conclusion-title">El consumo digital se consolida, el físico se contrae</div>
+        <div class="conclusion-text">La compra de alimentación online sube sostenidamente (13,8% → 20,8% previsto a 3 meses). Los servicios a domicilio se mantienen por encima de los niveles previos al verano. Ir a restaurantes y centros comerciales sigue por debajo del nivel pre-COVID y no se espera recuperación plena antes de diciembre.</div>
+      </div>
+      <div class="conclusion-box">
+        <div class="conclusion-num">06</div>
+        <div class="conclusion-title">La austeridad se instala: uno de cada tres gastará menos</div>
+        <div class="conclusion-text">El 31,3% prevé gastar menos este septiembre respecto a años anteriores. Internet y el teléfono móvil encabezan la revisión de gastos fijos (28,5% y 27% respectivamente), principalmente negociando con la misma compañía. El seguro de salud es el más blindado: solo el 6,5% tiene intención de revisarlo.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════ CAP 1: PERFIL ══════════════════ -->
+<div class="section-divider" id="perfil">
+  <div class="chapter-tag">Capítulo 01</div>
+  <div class="chapter-title">Perfil de la Muestra</div>
+  <p class="chapter-desc">Distribución de los 400 entrevistados por sexo, edad y comunidad autónoma. Muestra equilibrada y representativa del conjunto nacional.</p>
+</div>
+<section class="section-content">
+  <div class="grid-4 mb-20">
+    <div class="kpi-card">
+      <div class="kpi-value">400</div>
+      <div class="kpi-label">Total entrevistados</div>
+      <div class="kpi-sub">Panel online, sep. 2020</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">50/50</div>
+      <div class="kpi-label">Distribución por sexo</div>
+      <div class="kpi-sub">49,5% H · 50,5% M</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">35-44</div>
+      <div class="kpi-label">Tramo de edad mayoritario</div>
+      <div class="kpi-sub">25,8% de la muestra</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">17</div>
+      <div class="kpi-label">CC.AA. representadas</div>
+      <div class="kpi-sub">Andalucía, Cat. y Mad. concentran el 49,5%</div>
+    </div>
+  </div>
+
+  <div class="grid-2 mb-20">
+    <div class="card">
+      <div class="card-title">Distribución por tramo de edad</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="chartEdad"></canvas>
+      </div>
+      <div class="card-comment">La muestra se concentra en el tramo <strong>35-44 años</strong> (25,8%), seguido de los mayores de 55 (22%) y el grupo 45-54 (21,5%). Los menores de 25 son minoría, lo que refleja la composición del panel online adulto utilizado en la encuesta.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Distribución por Comunidad Autónoma (top 8)</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="chartCCAA"></canvas>
+      </div>
+      <div class="card-comment"><strong>Andalucía, Catalunya y Madrid</strong> concentran casi la mitad de la muestra (49,5%), proporcional a su peso poblacional. La Comunitat Valenciana suma otro 10,5%. El resto de CC.AA. tienen representación más modesta, en consonancia con el diseño del panel.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════ CAP 2: EMOCIONES ══════════════════ -->
+<div class="section-divider" id="emociones">
+  <div class="chapter-tag">Capítulo 02</div>
+  <div class="chapter-title">Estado Emocional</div>
+  <p class="chapter-desc">¿Cómo se sentían los españoles en septiembre de 2020? Análisis de 21 emociones declaradas, con cruce por sexo e impacto económico.</p>
+</div>
+<section class="section-content">
+  <div class="card mb-20">
+    <div class="card-title">Ranking de emociones — % entrevistados que la seleccionaron (respuesta múltiple)</div>
+    <div class="chart-wrap" style="height:380px">
+      <canvas id="chartEmociones"></canvas>
+    </div>
+    <div class="card-comment">El top-3 emocional —<strong>desconcierto, resignación y frustración</strong>— agrupa emociones de bloqueo y agotamiento, sin capacidad de reacción. Las emociones positivas (esperanza, optimismo, calma) aparecen en posiciones medias-bajas, con la esperanza como la más frecuente de este grupo (20,3%). Apenas el 1,5% declara no sentir ninguna de las emociones listadas, lo que habla de un estado emocional colectivo muy activo.</div>
+  </div>
+
+  <div class="card mb-20">
+    <div class="card-title">Emociones por sexo — diferencial hombre vs. mujer</div>
+    <div class="chart-wrap" style="height:260px">
+      <canvas id="chartEmoSexo"></canvas>
+    </div>
+    <div class="card-comment">La brecha de género emocional es especialmente llamativa en <strong>frustración</strong>, donde las mujeres prácticamente duplican a los hombres (38,1% vs. 20,7%). Las emociones negativas (tristeza, rabia, resignación, desconcierto) son sistemáticamente más altas en mujeres. Los hombres muestran mayor calma y optimismo. Este patrón puede estar relacionado con la mayor carga de cuidados familiares asumida por mujeres durante el confinamiento previo.</div>
+  </div>
+</section>
+
+
+<!-- ══════════════════ CAP 3: ECONÓMICO ══════════════════ -->
+<div class="section-divider" id="economico">
+  <div class="chapter-tag">Capítulo 03</div>
+  <div class="chapter-title">Impacto Económico Personal</div>
+  <p class="chapter-desc">Situación laboral, afectación de ingresos y su relación directa con el estado emocional de los entrevistados.</p>
+</div>
+<section class="section-content">
+  <div class="grid-2 mb-20">
+    <div class="card">
+      <div class="card-title">Situación laboral actual</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="chartLaboral"></canvas>
+      </div>
+      <div class="card-comment">El <strong>64,3% trabaja actualmente</strong>, dato que hay que contextualizar con el alto subempleo y los ERTE vigentes en esa fecha. El 12,5% está en paro habiendo trabajado antes, y el 11,5% son pensionistas/retirados. La estructura laboral condiciona directamente la exposición al riesgo económico de la crisis.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">¿Se han visto afectados los ingresos del hogar?</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="chartIngresos"></canvas>
+      </div>
+      <div class="card-comment">Casi la mitad de los hogares (<strong>46%</strong>) declara haber visto sus ingresos afectados por el COVID. Es un impacto masivo que supera en amplitud al desempleo declarado, lo que apunta a reducción de horas, ERTE, cierres temporales y pérdidas en actividades por cuenta propia.</div>
+    </div>
+  </div>
+
+  <div class="card mb-20">
+    <div class="card-title">Impacto económico y estado emocional — afectados vs. no afectados</div>
+    <div class="chart-wrap" style="height:240px">
+      <canvas id="chartEcoEmo"></canvas>
+    </div>
+    <div class="card-comment">La hipótesis se confirma: quienes han sufrido afectación económica presentan <strong>frustración (+10,9 pp) y rabia (+7,3 pp)</strong> muy superiores. Pero el hallazgo más relevante es el colapso de la esperanza: entre los afectados solo el 15,2% la declara, frente al 25,4% entre los no afectados. El impacto económico no solo amplifica las emociones negativas, sino que destruye las expectativas positivas.</div>
+  </div>
+</section>
+
+
+<!-- ══════════════════ CAP 4: RESIDENCIA ══════════════════ -->
+<div class="section-divider" id="residencia">
+  <div class="chapter-tag">Capítulo 04</div>
+  <div class="chapter-title">Movilidad Residencial</div>
+  <p class="chapter-desc">¿El COVID impulsó cambios de residencia? Análisis de la movilidad real y planteada durante y tras el primer verano pandémico.</p>
+</div>
+<section class="section-content">
+  <div class="grid-2 mb-20">
+    <div class="card">
+      <div class="card-title">Situación respecto al cambio de residencia por COVID</div>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="chartResidencia"></canvas>
+      </div>
+      <div class="card-comment">El <strong>80% no contempla ningún cambio</strong> de residencia. Sin embargo, el 20% restante está en alguna situación de cambio: el grupo más numeroso es el de quienes se lo están planteando de forma permanente (7,5%), seguido de quienes ya lo han hecho temporalmente (7,3%). La movilidad residencial COVID es un fenómeno real pero todavía minoritario en septiembre de 2020.</div>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="card-title">Perfil del cambio de residencia</div>
+        <ul class="insight-list">
+          <li>El <strong>20% de la muestra</strong> tiene algún vínculo con cambio de residencia (real o planteado), una cifra relevante para un período de apenas 6 meses desde el inicio de la pandemia.</li>
+          <li>Los cambios <strong>temporales ya ejecutados</strong> (7,3%) superan a los permanentes realizados (2%), lo que sugiere cautela: se prueba antes de comprometerse definitivamente.</li>
+          <li>El segmento de quienes se plantean el cambio <strong>permanente (7,5%)</strong> es significativo y apunta a una tendencia estructural de salida de las grandes ciudades que cobraría fuerza en los meses siguientes.</li>
+          <li>Las respuestas abiertas a "qué motivó el cambio" apuntan a búsqueda de espacio, reducción de contactos y coste de vida como motores principales.</li>
+        </ul>
+      </div>
+      <div class="card-comment" style="margin-top:24px">La narrativa del éxodo urbano iniciado en la pandemia tiene base empírica, aunque en septiembre de 2020 es todavía incipiente. El verdadero salto se produciría en el segundo semestre de 2020 y primer semestre de 2021.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════ CAP 5: HÁBITOS ══════════════════ -->
+<div class="section-divider" id="habitos">
+  <div class="chapter-tag">Capítulo 05</div>
+  <div class="chapter-title">Evolución de Hábitos</div>
+  <p class="chapter-desc">Análisis de 16 comportamientos en cuatro momentos: junio 2020, septiembre 2020, previsión a 1 mes y previsión a 3 meses.</p>
+</div>
+<section class="section-content">
+
+  <div class="card mb-20">
+    <div class="card-title">Hábitos clave — evolución en 4 momentos temporales (% que SÍ lo realiza)</div>
+    <div class="chart-wrap" style="height:380px">
+      <canvas id="chartHabitos"></canvas>
+    </div>
+    <div class="card-comment">El gráfico agrupa los seis hábitos con mayor variación temporal. <strong>Salir con mascarilla</strong> lidera de forma abrumadora y crece desde el verano. <strong>Dar la mano/besos</strong> se desploma y apenas recupera terreno. <strong>Quedarse en casa con amigos/familiares</strong> crece durante el otoño, paradoja que refleja la preferencia por entornos controlados frente a espacios públicos.</div>
+  </div>
+
+  <div class="grid-2 mb-20">
+    <div class="card">
+      <div class="card-title">Hábitos de movilidad y ocio — comparativa 4 momentos</div>
+      <div id="habitBarsOcio"></div>
+      <div class="card-comment"><strong>Ir a restaurantes</strong> cae del 40% (junio) al 32,8% (sep.) y se espera más contracción a 1 mes, con una ligera recuperación a 3 meses (34,8%). <strong>Tomar algo en terraza</strong> se mantiene estable en el verano pero cae a partir de octubre, anticipando el frío y nuevas restricciones.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Hábitos digitales y nuevas tendencias — comparativa 4 momentos</div>
+      <div id="habitBarsDigital"></div>
+      <div class="card-comment">La <strong>compra de alimentación online</strong> es el único hábito con crecimiento continuo en los cuatro momentos (13,8% → 20,8%), consolidando la digitalización del consumo básico. El <strong>teletrabajo</strong> baja en verano (15,3%) y recupera en otoño al nivel previo (21%), reflejando la vuelta a la rutina laboral.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════ CAP 6: GASTO ══════════════════ -->
+<div class="section-divider" id="gasto">
+  <div class="chapter-tag">Capítulo 06</div>
+  <div class="chapter-title">Expectativas de Gasto</div>
+  <p class="chapter-desc">¿Cuánto esperan gastar los españoles este septiembre? Y si piensan recortar, ¿por dónde empiezan?</p>
+</div>
+<section class="section-content">
+  <div class="grid-2 mb-20">
+    <div class="card">
+      <div class="card-title">Expectativas de gasto en septiembre vs. años anteriores</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="chartGasto"></canvas>
+      </div>
+      <div class="card-comment">El <strong>31,3% anticipa gastar menos</strong> que en septiembre de años anteriores, frente a solo el 23% que espera gastar más. La mayoría (45,8%) prevé mantenerse igual. Este sesgo hacia la contención, aunque no dramático, refleja un estado de precaución financiera generalizada que condicionará el consumo del cuarto trimestre de 2020.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Intención de revisar gastos fijos del hogar — % total que contempla revisión</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="chartGastosFijos"></canvas>
+      </div>
+      <div class="card-comment"><strong>Internet (28,5%) y teléfono (27%)</strong> encabezan la lista de servicios bajo escrutinio. Son los gastos donde el consumidor percibe mayor margen de maniobra y más competencia en el mercado. La luz (19,8%) también tiene intención de revisión notable. El seguro de salud (6,5%) es el más protegido: en plena pandemia, nadie quiere reducir coberturas sanitarias.</div>
+    </div>
+  </div>
+
+  <div class="card mb-20">
+    <div class="card-title">Estrategia de revisión — negociar con la misma compañía vs. cambiar de proveedor</div>
+    <div class="chart-wrap" style="height:280px">
+      <canvas id="chartEstrategia"></canvas>
+    </div>
+    <div class="card-comment">En todos los gastos fijos, <strong>negociar con la misma compañía es la estrategia preferida</strong> sobre cambiar de proveedor. Esto refleja inercia del consumidor: se prefiere la negociación directa a la fricción del cambio. La mayor propensión al cambio de proveedor se da en internet (12%) y seguro de automóvil (8,5%), categorías con comparadores bien establecidos y menor coste de cambio percibido.</div>
+  </div>
+</section>
+
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer>
+  <span><strong>Astara Intelligence</strong> · España Post-Verano 2020</span>
+  <span>n=400 · Panel online · Septiembre 2020</span>
+  <span>Uso interno. Prohibida su reproducción.</span>
+</footer>
+
+
+<script>
+// ─── CHART DEFAULTS ───
+Chart.defaults.color = '#7a9ab8';
+Chart.defaults.font.family = "'Montserrat', sans-serif";
+Chart.defaults.font.size = 11;
+
+const C = {
+  accent:  '#8bcdff',
+  mid:     '#4a7fa8',
+  muted:   '#7a9ab8',
+  pos:     '#4caf7d',
+  neg:     '#e8320a',
+  border:  '#2e5072',
+  bg:      '#1e3452',
+  a2:      'rgba(139,205,255,0.15)',
+  grid:    'rgba(46,80,114,0.4)',
+};
+
+function baseOptions(opts = {}) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: opts.legend !== undefined ? opts.legend : false },
+      tooltip: {
+        backgroundColor: '#1a2e47',
+        borderColor: C.border,
+        borderWidth: 1,
+        titleColor: C.accent,
+        bodyColor: '#cfe0f0',
+      }
+    },
+    scales: opts.noScales ? {} : {
+      x: { grid: { color: C.grid }, ticks: { color: '#7a9ab8' }, border: { color: C.border } },
+      y: { grid: { color: C.grid }, ticks: { color: '#7a9ab8' }, border: { color: C.border }, beginAtZero: true }
+    }
+  };
+}
+
+// ─── 1. EDAD ───
+new Chart(document.getElementById('chartEdad'), {
+  type: 'bar',
+  data: {
+    labels: ['18-24','25-34','35-44','45-54','55+'],
+    datasets: [{
+      data: [13.5, 17.3, 25.8, 21.5, 22.0],
+      backgroundColor: [C.muted, C.mid, C.accent, C.mid, C.muted],
+      borderRadius: 4,
+    }]
+  },
+  options: { ...baseOptions(), plugins: { ...baseOptions().plugins },
+    scales: { x: { grid: { color: C.grid }, ticks: { color: '#7a9ab8' }, border: {color:C.border} },
+              y: { grid: { color: C.grid }, ticks: { color: '#7a9ab8', callback: v => v+'%' }, border: {color:C.border}, beginAtZero:true, max:35 } }
+  }
+});
+
+// ─── 2. CCAA ───
+new Chart(document.getElementById('chartCCAA'), {
+  type: 'bar',
+  data: {
+    labels: ['Andalucía','Catalunya','Madrid','C. Val.','Galicia','C. y León','País Vasco','Canarias'],
+    datasets: [{
+      data: [18.0, 16.5, 15.0, 10.5, 5.5, 5.0, 5.0, 4.5],
+      backgroundColor: [C.accent, C.accent, C.accent, C.mid, C.muted, C.muted, C.muted, C.muted],
+      borderRadius: 4,
+    }]
+  },
+  options: { ...baseOptions(), indexAxis: 'y',
+    scales: {
+      x: { grid: {color:C.grid}, ticks: {color:'#7a9ab8', callback: v=>v+'%'}, border:{color:C.border}, beginAtZero:true },
+      y: { grid: {color:'transparent'}, ticks: {color:'#cfe0f0'}, border:{color:C.border} }
+    }
+  }
+});
+
+// ─── 3. EMOCIONES RANKING ───
+new Chart(document.getElementById('chartEmociones'), {
+  type: 'bar',
+  data: {
+    labels: ['Desconcierto','Resignación','Frustración','Tristeza','Rabia','Enfado','Esperanza','Pesadumbre','Perplejidad','Calma','Apatía','Desorientación','Optimismo','Tranquilidad','Confianza','Conformidad','Apoyo','Seguridad','Sumisión'],
+    datasets: [{
+      data: [32.5, 30.8, 29.5, 23.8, 23.3, 22.0, 20.3, 14.8, 13.8, 13.5, 12.5, 12.0, 10.0, 7.8, 7.5, 7.3, 3.3, 3.0, 2.0],
+      backgroundColor: (ctx) => {
+        const positivas = ['Esperanza','Calma','Optimismo','Tranquilidad','Confianza','Apoyo'];
+        return positivas.includes(ctx.chart.data.labels[ctx.dataIndex]) ? C.pos : C.accent;
+      },
+      borderRadius: 3,
+    }]
+  },
+  options: { ...baseOptions(), indexAxis: 'y',
+    plugins: { ...baseOptions().plugins,
+      tooltip: { ...baseOptions().plugins.tooltip,
+        callbacks: { label: ctx => ' ' + ctx.parsed.x + '% (' + Math.round(ctx.parsed.x*4) + ' personas)' }
+      }
+    },
+    scales: {
+      x: { grid:{color:C.grid}, ticks:{color:'#7a9ab8', callback: v=>v+'%'}, border:{color:C.border}, beginAtZero:true, max:40 },
+      y: { grid:{color:'transparent'}, ticks:{color:'#cfe0f0', font:{size:11}}, border:{color:C.border} }
+    }
+  }
+});
+
+// ─── 4. EMOCIONES POR SEXO ───
+new Chart(document.getElementById('chartEmoSexo'), {
+  type: 'bar',
+  data: {
+    labels: ['Frustración','Desconcierto','Resignación','Tristeza','Rabia','Esperanza','Calma','Optimismo'],
+    datasets: [
+      { label: 'Hombres', data: [20.7, 28.8, 28.3, 18.7, 18.7, 19.7, 18.2, 12.1], backgroundColor: C.mid, borderRadius: 3 },
+      { label: 'Mujeres', data: [38.1, 36.1, 33.2, 28.7, 27.7, 20.8, 8.9, 7.9], backgroundColor: C.accent, borderRadius: 3 }
+    ]
+  },
+  options: { ...baseOptions(), plugins: { ...baseOptions().plugins, legend: { display: true, labels: { color: '#cfe0f0', font:{size:11} } } },
+    scales: {
+      x: { grid:{color:C.grid}, ticks:{color:'#7a9ab8'}, border:{color:C.border} },
+      y: { grid:{color:C.grid}, ticks:{color:'#7a9ab8', callback: v=>v+'%'}, border:{color:C.border}, beginAtZero:true, max:45 }
+    }
+  }
+});
+
+// ─── 5. LABORAL ───
+new Chart(document.getElementById('chartLaboral'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Trabaja actualmente','Parado (ha trabajado)','Retirado/pensionista','Estudiante','Otra/Hogar'],
+    datasets: [{
+      data: [64.3, 12.5, 11.5, 7.0, 4.8],
+      backgroundColor: [C.accent, C.neg, C.mid, C.muted, '#2e5072'],
+      borderColor: '#1e3452',
+      borderWidth: 2,
+    }]
+  },
+  options: { ...baseOptions({ noScales: true }),
+    plugins: { ...baseOptions().plugins,
+      legend: { display: true, position: 'right', labels: { color: '#cfe0f0', font:{size:10}, boxWidth: 12 } }
+    }
+  }
+});
+
+// ─── 6. INGRESOS ───
+new Chart(document.getElementById('chartIngresos'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Sí, afectados','No afectados','No contesta'],
+    datasets: [{
+      data: [46.0, 50.3, 3.8],
+      backgroundColor: [C.neg, C.pos, C.muted],
+      borderColor: '#1e3452',
+      borderWidth: 2,
+    }]
+  },
+  options: { ...baseOptions({ noScales: true }),
+    plugins: { ...baseOptions().plugins,
+      legend: { display: true, position: 'right', labels: { color: '#cfe0f0', font:{size:11}, boxWidth:12 } }
+    }
+  }
+});
+
+// ─── 7. ECO+EMO ───
+new Chart(document.getElementById('chartEcoEmo'), {
+  type: 'bar',
+  data: {
+    labels: ['Frustración','Rabia','Esperanza','Optimismo'],
+    datasets: [
+      { label: 'Ingresos afectados',     data: [35.3, 27.7, 15.2, 6.0],  backgroundColor: C.neg,   borderRadius: 3 },
+      { label: 'Ingresos NO afectados',  data: [24.4, 20.4, 25.4, 11.9], backgroundColor: C.accent, borderRadius: 3 }
+    ]
+  },
+  options: { ...baseOptions(), plugins: { ...baseOptions().plugins, legend:{ display:true, labels:{color:'#cfe0f0',font:{size:11}} } },
+    scales: {
+      x: { grid:{color:C.grid}, ticks:{color:'#7a9ab8'}, border:{color:C.border} },
+      y: { grid:{color:C.grid}, ticks:{color:'#7a9ab8', callback:v=>v+'%'}, border:{color:C.border}, beginAtZero:true, max:45 }
+    }
+  }
+});
+
+// ─── 8. RESIDENCIA ───
+new Chart(document.getElementById('chartResidencia'), {
+  type: 'bar',
+  data: {
+    labels: ['Ningún cambio','Planteando perm.','Cambiado temp.','Planteando temp.','Cambiado perm.'],
+    datasets: [{
+      data: [80.0, 7.5, 7.3, 3.3, 2.0],
+      backgroundColor: [C.muted, C.accent, C.mid, C.mid, C.pos],
+      borderRadius: 4,
+    }]
+  },
+  options: { ...baseOptions(), indexAxis: 'y',
+    scales: {
+      x: { grid:{color:C.grid}, ticks:{color:'#7a9ab8', callback:v=>v+'%'}, border:{color:C.border}, beginAtZero:true, max:90 },
+      y: { grid:{color:'transparent'}, ticks:{color:'#cfe0f0'}, border:{color:C.border} }
+    }
+  }
+});
+
+// ─── 9. HÁBITOS LÍNEAS ───
+new Chart(document.getElementById('chartHabitos'), {
+  type: 'line',
+  data: {
+    labels: ['Junio 2020','Sep. 2020','En 1 mes','En 3 meses'],
+    datasets: [
+      { label: 'Salir con mascarilla',        data: [59.8, 85.8, 82.8, 78.3], borderColor: C.accent, backgroundColor: 'rgba(139,205,255,0.08)', tension:0.3, borderWidth:2.5, pointRadius:4, fill:true },
+      { label: 'Quedar en casa (amigos/fam.)', data: [38.3, 41.0, 38.5, 43.5], borderColor: C.pos,    backgroundColor: 'transparent', tension:0.3, borderWidth:2, pointRadius:4 },
+      { label: 'Ir a restaurantes',           data: [40.0, 32.8, 29.5, 34.8], borderColor: C.mid,    backgroundColor: 'transparent', tension:0.3, borderWidth:2, pointRadius:4 },
+      { label: 'Tomar algo en terraza',       data: [48.5, 48.0, 35.8, 37.5], borderColor: '#e8a030', backgroundColor:'transparent', tension:0.3, borderWidth:2, pointRadius:4 },
+      { label: 'Dar la mano/besos',           data: [32.0,  7.0,  9.0, 14.0], borderColor: C.neg,    backgroundColor: 'transparent', tension:0.3, borderWidth:2, pointRadius:4 },
+      { label: 'Teletrabajo',                 data: [21.3, 15.3, 20.5, 21.3], borderColor: C.muted,  backgroundColor: 'transparent', tension:0.3, borderWidth:1.5, pointRadius:3, borderDash:[4,3] }
+    ]
+  },
+  options: { ...baseOptions(),
+    plugins: { ...baseOptions().plugins, legend:{ display:true, position:'bottom', labels:{color:'#cfe0f0', font:{size:10}, boxWidth:12, padding:12} } },
+    scales: {
+      x: { grid:{color:C.grid}, ticks:{color:'#7a9ab8'}, border:{color:C.border} },
+      y: { grid:{color:C.grid}, ticks:{color:'#7a9ab8', callback:v=>v+'%'}, border:{color:C.border}, beginAtZero:true, max:100 }
+    }
+  }
+});
+
+// ─── HABIT BARS helper ───
+function renderHabitBars(containerId, habits) {
+  const container = document.getElementById(containerId);
+  const periods = [
+    { key:'before_summer', label:'Junio 2020', color: '#4a7fa8' },
+    { key:'now',           label:'Sep. 2020',  color: '#8bcdff' },
+    { key:'in_1_month',    label:'En 1 mes',   color: '#7a9ab8' },
+    { key:'in_3_months',   label:'En 3 meses', color: '#4caf7d' },
+  ];
+  habits.forEach(h => {
+    const row = document.createElement('div');
+    row.className = 'habit-row';
+    row.innerHTML = `<div class="habit-row-label">${h.label}</div><div class="habit-bars">
+      ${periods.map(p => `
+        <div class="habit-bar-item">
+          <span class="habit-bar-period">${p.label}</span>
+          <div class="habit-bar-track">
+            <div class="habit-bar-fill" style="width:${h[p.key]}%;background:${p.color}"></div>
+          </div>
+          <span class="habit-bar-pct">${h[p.key]}%</span>
+        </div>`).join('')}
+    </div>`;
+    container.appendChild(row);
+  });
+}
+
+renderHabitBars('habitBarsOcio', [
+  { label:'Ir a restaurantes',            before_summer:40.0,  now:32.8,  in_1_month:29.5,  in_3_months:34.8 },
+  { label:'Tomar algo en terraza',        before_summer:48.5,  now:48.0,  in_1_month:35.8,  in_3_months:37.5 },
+  { label:'Ir de compras/C. comerciales', before_summer:38.3,  now:35.8,  in_1_month:33.8,  in_3_months:35.3 },
+  { label:'Deporte en gimnasios',         before_summer:12.5,  now:8.0,   in_1_month:10.5,  in_3_months:11.0 },
+]);
+
+renderHabitBars('habitBarsDigital', [
+  { label:'Compra alimentación online',  before_summer:13.8,  now:16.3,  in_1_month:17.0,  in_3_months:20.8 },
+  { label:'Servicios a domicilio',       before_summer:37.0,  now:40.3,  in_1_month:37.8,  in_3_months:37.3 },
+  { label:'Teletrabajo',                 before_summer:21.3,  now:15.3,  in_1_month:20.5,  in_3_months:21.3 },
+  { label:'Formación online',            before_summer:22.8,  now:15.8,  in_1_month:21.5,  in_3_months:21.0 },
+]);
+
+// ─── 10. GASTO ───
+new Chart(document.getElementById('chartGasto'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Igual que otros años','Menos que otros años','Más que otros años'],
+    datasets: [{
+      data: [45.8, 31.3, 23.0],
+      backgroundColor: [C.mid, C.neg, C.pos],
+      borderColor: '#1e3452',
+      borderWidth: 2,
+    }]
+  },
+  options: { ...baseOptions({ noScales: true }),
+    plugins: { ...baseOptions().plugins,
+      legend:{ display:true, position:'right', labels:{color:'#cfe0f0', font:{size:11}, boxWidth:12} }
+    }
+  }
+});
+
+// ─── 11. GASTOS FIJOS ───
+new Chart(document.getElementById('chartGastosFijos'), {
+  type: 'bar',
+  data: {
+    labels: ['Internet','Teléfono','Luz','Seg. auto','Prod. banc.','Seg. hogar','TV pago','Gas','Agua','Seg. salud'],
+    datasets: [{
+      data: [28.5, 27.0, 19.8, 17.8, 17.8, 16.3, 14.3, 11.8, 9.5, 6.5],
+      backgroundColor: (ctx) => ctx.dataIndex < 3 ? C.accent : C.mid,
+      borderRadius: 3,
+    }]
+  },
+  options: { ...baseOptions(), indexAxis: 'y',
+    scales: {
+      x: { grid:{color:C.grid}, ticks:{color:'#7a9ab8', callback:v=>v+'%'}, border:{color:C.border}, beginAtZero:true, max:35 },
+      y: { grid:{color:'transparent'}, ticks:{color:'#cfe0f0', font:{size:11}}, border:{color:C.border} }
+    }
+  }
+});
+
+// ─── 12. ESTRATEGIA REVISIÓN ───
+new Chart(document.getElementById('chartEstrategia'), {
+  type: 'bar',
+  data: {
+    labels: ['Internet','Teléfono','Luz','Seg. auto','Prod. banc.','Seg. hogar','TV pago','Gas','Agua'],
+    datasets: [
+      { label:'Negocia con la misma compañía', data:[16.5,16.5,11.8,9.3,9.5,10.3,9.5,6.3,7.3], backgroundColor: C.accent, borderRadius:3 },
+      { label:'Cambia de compañía',            data:[12.0,10.5,8.0,8.5,8.3,6.0,4.8,5.5,2.3],  backgroundColor: C.mid,    borderRadius:3 }
+    ]
+  },
+  options: { ...baseOptions(),
+    plugins: { ...baseOptions().plugins, legend:{ display:true, labels:{color:'#cfe0f0', font:{size:11}} } },
+    scales: {
+      x: { stacked: false, grid:{color:C.grid}, ticks:{color:'#7a9ab8'}, border:{color:C.border} },
+      y: { grid:{color:C.grid}, ticks:{color:'#7a9ab8', callback:v=>v+'%'}, border:{color:C.border}, beginAtZero:true, max:22 }
+    }
+  }
+});
+</script>
+</body>
+</html>
